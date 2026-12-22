@@ -1,0 +1,2736 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KafeniBul · Pamukkale Öğrenci Kafe ve Çalışma Alanı Keşfi</title>
+  <meta name="description" content="Pamukkale'de dersine ve moduna en uygun kafeyi saniyeler içinde bul.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb" crossorigin="anonymous">
+  <style>
+    /* KafeniBul Spatial Bento & Apple HIG Design System (#1E1B18, #E07A5F, #2A9D8F) */
+    :root {
+      --espresso: #1e1b18;
+      --espresso-mid: #2c2622;
+      --terracotta: #e07a5f;
+      --terracotta-dark: #c86146;
+      --terracotta-soft: rgba(224, 122, 95, 0.14);
+      --mint: #2a9d8f;
+      --mint-dark: #1f7a6f;
+      --mint-soft: rgba(42, 157, 143, 0.13);
+      --gold: #f59e0b;
+      --paper: #faf7f2;
+      --surface: #ffffff;
+      --surface-alt: #f3efe8;
+      --text-main: #1d1b18;
+      --text-muted: #6e685f;
+      --border: rgba(30, 27, 24, 0.09);
+      --border-strong: rgba(30, 27, 24, 0.18);
+      --shadow-card: 0 10px 30px -5px rgba(30, 27, 24, 0.06), 0 2px 8px rgba(30, 27, 24, 0.04);
+      --shadow-hover: 0 22px 45px -10px rgba(30, 27, 24, 0.13), 0 4px 14px rgba(30, 27, 24, 0.06);
+      --shadow-modal: 0 32px 80px rgba(15, 13, 11, 0.35);
+      --radius-xl: 26px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 9999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(at 10% 5%, rgba(224, 122, 95, 0.07) 0px, transparent 45%),
+        radial-gradient(at 90% 15%, rgba(42, 157, 143, 0.08) 0px, transparent 45%);
+      line-height: 1.55;
+      letter-spacing: -0.012em;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; height: auto; display: block; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* 1. FLOATING GLASS NAVBAR */
+    header.glass-header {
+      position: sticky;
+      top: 12px;
+      z-index: 100;
+      padding: 0 16px;
+      margin-bottom: -12px;
+    }
+
+    .nav-capsule {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: saturate(180%) blur(22px);
+      -webkit-backdrop-filter: saturate(180%) blur(22px);
+      border: 1px solid rgba(30, 27, 24, 0.1);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      box-shadow: 0 8px 32px rgba(30, 27, 24, 0.07);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      color: var(--espresso);
+    }
+
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .brand-tag {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      background: var(--terracotta-soft);
+      color: var(--terracotta-dark);
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      transition: all 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--espresso);
+      background: rgba(30, 27, 24, 0.05);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--espresso);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quota-pill:hover {
+      border-color: var(--mint);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 3px rgba(42, 157, 143, 0.25);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      border: 0;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-mint {
+      background: linear-gradient(135deg, #2a9d8f 0%, #21867a 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(42, 157, 143, 0.3);
+    }
+
+    .btn-mint:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(42, 157, 143, 0.4);
+    }
+
+    .btn-espresso {
+      background: var(--espresso);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(30, 27, 24, 0.2);
+    }
+
+    .btn-espresso:hover {
+      background: #000000;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--border-strong);
+      color: var(--espresso);
+    }
+
+    .btn-ghost:hover {
+      background: #ffffff;
+      border-color: var(--espresso);
+    }
+
+    /* 2. BENTO SPATIAL HERO SECTION */
+    .hero-wrapper {
+      padding: 44px 0 36px;
+    }
+
+    .hero-bento {
+      background: linear-gradient(140deg, #1e1b18 0%, #2a241f 55%, #1f2b29 100%);
+      border-radius: 32px;
+      padding: 48px;
+      color: #ffffff;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 40px;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(30, 27, 24, 0.18);
+    }
+
+    .hero-bento::before {
+      content: "";
+      position: absolute;
+      top: -120px;
+      right: -120px;
+      width: 380px;
+      height: 380px;
+      background: radial-gradient(circle, rgba(224, 122, 95, 0.24) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #f4a261;
+      margin-bottom: 18px;
+    }
+
+    .hero-bento h1 {
+      font-size: clamp(32px, 4.2vw, 50px);
+      line-height: 1.1;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 18px;
+    }
+
+    .hero-bento h1 span {
+      background: linear-gradient(90deg, #e07a5f, #f4a261, #6ee7b7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 16.5px;
+      color: #d8d1c7;
+      margin: 0 0 28px;
+      max-width: 540px;
+      line-height: 1.6;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .hero-micro-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 12.5px;
+      color: #b5ada2;
+    }
+
+    .hero-micro-stats strong {
+      color: #ffffff;
+    }
+
+    /* Right Bento Stack in Hero */
+    .bento-right-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .mini-bento-card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 22px;
+      padding: 18px;
+      transition: transform 0.2s;
+    }
+
+    .mini-bento-card:hover {
+      transform: translateY(-3px);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .mini-bento-card.wide {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .bento-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: #6ee7b7;
+      line-height: 1.1;
+      margin-bottom: 4px;
+    }
+
+    .bento-lbl {
+      font-size: 12.5px;
+      color: #d8d1c7;
+      font-weight: 600;
+    }
+
+    /* 3. SMART PRESET MODES & FLOATING FILTER STUDIO */
+    .studio-section {
+      padding: 20px 0 70px;
+    }
+
+    .mode-presets-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .preset-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: var(--shadow-card);
+      text-align: left;
+    }
+
+    .preset-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--mint);
+    }
+
+    .preset-card.active {
+      background: linear-gradient(135deg, rgba(42, 157, 143, 0.12) 0%, rgba(42, 157, 143, 0.04) 100%);
+      border-color: var(--mint);
+      box-shadow: 0 8px 24px rgba(42, 157, 143, 0.16);
+    }
+
+    .preset-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .preset-info strong {
+      display: block;
+      font-size: 13.5px;
+      color: var(--espresso);
+    }
+
+    .preset-info span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Command Bar & Popover */
+    .command-bar-wrap {
+      position: relative;
+      margin-bottom: 28px;
+    }
+
+    .command-bar {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cmd-row-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .apple-segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      gap: 3px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .seg-item {
+      border: 0;
+      background: transparent;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .seg-item.active {
+      background: var(--espresso);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(30, 27, 24, 0.2);
+    }
+
+    .search-pill-box {
+      position: relative;
+      flex: 1;
+      min-width: 230px;
+      max-width: 350px;
+    }
+
+    .search-pill-box input {
+      width: 100%;
+      padding: 10px 16px 10px 38px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-size: 13.5px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-pill-box input:focus {
+      background: #ffffff;
+      border-color: var(--mint);
+      box-shadow: 0 0 0 3px var(--mint-soft);
+    }
+
+    .search-pill-box .s-ic {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13.5px;
+    }
+
+    .cmd-row-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .f-chip {
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s;
+    }
+
+    .f-chip:hover {
+      border-color: var(--espresso);
+    }
+
+    .f-chip.active {
+      background: var(--mint);
+      border-color: var(--mint);
+      color: #ffffff;
+    }
+
+    /* Popover Drawer */
+    .studio-popover {
+      position: absolute;
+      top: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      z-index: 95;
+      display: none;
+      animation: fadeSlide 0.22s ease forwards;
+    }
+
+    .studio-popover.open { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .popover-box {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 28px;
+      box-shadow: var(--shadow-modal);
+    }
+
+    .popover-cols {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      margin: 20px 0;
+    }
+
+    .apple-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 4px;
+      background: #e2ddd5;
+      outline: none;
+      margin: 12px 0;
+    }
+
+    .apple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--mint);
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+      cursor: pointer;
+    }
+
+    .switch-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .ios-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      display: inline-block;
+    }
+
+    .ios-switch input { opacity: 0; width: 0; height: 0; }
+
+    .ios-track {
+      position: absolute;
+      inset: 0;
+      background: #dcd7ce;
+      border-radius: 24px;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    .ios-track::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 2px;
+      top: 2px;
+      background: #ffffff;
+      border-radius: 50%;
+      transition: 0.25s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    }
+
+    .ios-switch input:checked + .ios-track { background: var(--mint); }
+    .ios-switch input:checked + .ios-track::before { transform: translateX(20px); }
+
+    /* 4. ARCHITECTURAL CAFE CARDS GRID */
+    .toolbar-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cafe-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 26px;
+    }
+
+    .cafe-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      position: relative;
+    }
+
+    .cafe-card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-hover);
+      border-color: rgba(42, 157, 143, 0.4);
+    }
+
+    .card-visual-scene {
+      height: 205px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+
+    .scene-svg-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      transition: transform 0.5s ease;
+    }
+
+    .cafe-card:hover .scene-svg-bg {
+      transform: scale(1.05);
+    }
+
+    .scene-top-badges, .scene-bottom-badges {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .glass-tag {
+      background: rgba(20, 18, 16, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .price-pill-2026 {
+      background: var(--terracotta);
+      color: #ffffff;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(224, 122, 95, 0.4);
+    }
+
+    .live-occ-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--espresso);
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card-body {
+      padding: 22px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .card-title-row h3 {
+      margin: 0;
+      font-size: 19.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--espresso);
+    }
+
+    .rating-pill {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+
+    .address-map-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .addr-text {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .map-btn-mini {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      border: 0;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .map-btn-mini:hover {
+      background: var(--mint);
+      color: #ffffff;
+    }
+
+    /* Dual Star Progress Box */
+    .dual-metrics-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      background: var(--surface-alt);
+      padding: 11px 14px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .dm-item span.lbl {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .dm-item span.stars {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    /* Menu Mini Strip on Card */
+    .menu-mini-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      background: #fdfcfb;
+      border: 1px dashed var(--border-strong);
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .menu-mini-strip strong {
+      color: var(--espresso);
+    }
+
+    .card-desc {
+      font-size: 13.5px;
+      color: #3f3b36;
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface-alt);
+      color: var(--espresso);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+
+    /* 5. BENTO SECTIONS (PROBLEM, 6 FEATURES, PRICING, STORIES) */
+    .section-block {
+      padding: 76px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 44px;
+    }
+
+    .section-header h2 {
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 6px 0 12px;
+      color: var(--espresso);
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--text-muted);
+    }
+
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+
+    .bento-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.22s;
+    }
+
+    .bento-box:hover {
+      transform: translateY(-4px);
+    }
+
+    .code-pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: var(--terracotta-soft);
+      color: var(--terracotta-dark);
+      padding: 4px 11px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    /* Pricing Cards */
+    .pricing-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .plan-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 38px 32px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+    }
+
+    .plan-card.pro {
+      background: linear-gradient(160deg, #1e1b18 0%, #27221e 100%);
+      color: #ffffff;
+      border: 2px solid var(--mint);
+      box-shadow: 0 22px 50px rgba(30, 27, 24, 0.22);
+    }
+
+    .pro-ribbon {
+      position: absolute;
+      top: -13px;
+      right: 28px;
+      background: var(--mint);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: var(--radius-pill);
+      letter-spacing: 0.05em;
+    }
+
+    .plan-price {
+      font-size: 44px;
+      font-weight: 800;
+      margin: 14px 0;
+      letter-spacing: -0.03em;
+    }
+
+    .plan-price span {
+      font-size: 15px;
+      font-weight: 500;
+      opacity: 0.75;
+    }
+
+    .plan-ul {
+      list-style: none;
+      padding: 0;
+      margin: 22px 0 30px;
+    }
+
+    .plan-ul li {
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(135, 130, 120, 0.2);
+      font-size: 14.5px;
+    }
+
+    /* Story Showcase */
+    .story-frame {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s;
+    }
+
+    .story-frame:hover {
+      transform: translateY(-5px);
+    }
+
+    .story-frame img {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      object-fit: cover;
+    }
+
+    .story-meta {
+      padding: 18px 20px;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--espresso);
+      color: #dcd6ce;
+      padding: 54px 0 34px;
+      border-radius: 32px 32px 0 0;
+    }
+
+    /* 6. STUDIO DETAIL MODAL & INTERACTIVE MAP MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 13, 11, 0.62);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-window {
+      background: var(--surface);
+      width: 100%;
+      max-width: 780px;
+      max-height: 91vh;
+      border-radius: 30px;
+      overflow: hidden;
+      box-shadow: var(--shadow-modal);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      animation: fadeSlide 0.25s ease forwards;
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      border: 0;
+      font-size: 16px;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    .modal-banner {
+      height: 215px;
+      min-height: 215px;
+      flex-shrink: 0;
+      background: #1c1815;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 26px 30px;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .modal-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(18, 15, 13, 0.25) 0%, rgba(18, 15, 13, 0.86) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #modalBannerSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    #modalBannerSvg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-banner-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .modal-body {
+      padding: 28px 30px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .menu-2026-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .menu-item-box {
+      background: var(--surface-alt);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      border: 1px solid var(--border);
+    }
+
+    .menu-item-box .m-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .menu-item-box .m-price {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--terracotta-dark);
+      margin-top: 3px;
+      display: block;
+    }
+
+    /* Peak Hours Bar Chart */
+    .hours-chart {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      background: #faf8f5;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .hour-col {
+      text-align: center;
+    }
+
+    .bar-wrap {
+      height: 54px;
+      background: #eae5dc;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-end;
+      padding: 3px;
+      margin-bottom: 6px;
+    }
+
+    .bar-fill {
+      width: 100%;
+      border-radius: 6px;
+      background: var(--mint);
+    }
+
+    /* Campus Map Canvas */
+    .campus-map-box {
+      background: #e4efe9;
+      border: 2px solid #bdd8cc;
+      border-radius: 20px;
+      height: 270px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .campus-map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .pin-active {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: var(--terracotta);
+      color: #ffffff;
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 8px 20px rgba(224, 122, 95, 0.55);
+      white-space: nowrap;
+      max-width: 230px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      z-index: 5;
+      border: 2px solid #ffffff;
+    }
+
+    .pin-active::after {
+      content: "";
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 7px 7px 0;
+      border-style: solid;
+      border-color: var(--terracotta) transparent transparent;
+    }
+
+    /* ÖNERİ MOTORU */
+    .ai-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      padding: 24px;
+      margin-bottom: 26px;
+    }
+    .ai-form { display: flex; gap: 10px; margin-top: 14px; }
+    .ai-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 13px 20px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      font-size: 15px;
+      background: var(--paper);
+    }
+    .ai-form input:focus-visible { outline: 2px solid var(--mint); outline-offset: 1px; }
+    .ai-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+    .ai-chip {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-main);
+      border-radius: var(--radius-pill);
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .ai-chip:hover { background: var(--surface-alt); }
+    .ai-note { font-size: 13px; color: var(--text-muted); margin: 10px 0 0; }
+    .ai-results { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
+    .ai-top { display: grid; gap: 12px; align-content: start; }
+    .ai-card {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      background: var(--paper);
+      color: inherit;
+      padding: 16px;
+      cursor: pointer;
+    }
+    .ai-card:hover { border-color: var(--border-strong); }
+    .ai-card-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+    .score-pill {
+      border-radius: var(--radius-pill);
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .score-green { background: #d9f2e4; color: #14603a; }
+    .score-yellow { background: #fdeec4; color: #714a00; }
+    .score-red { background: #fadcd6; color: #8c2a17; }
+    .conditions-strip { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--text-muted); margin: 10px 0; }
+    .conditions-strip strong { color: var(--text-main); }
+    #aiMap { min-height: 320px; border-radius: var(--radius-lg); isolation: isolate; background: var(--surface-alt); }
+
+    @media (max-width: 560px) {
+      .ai-form { flex-direction: column; }
+      .nav-capsule .brand-tag, .nav-actions .btn { display: none; }
+    }
+    @media (max-width: 920px) {
+      .ai-results { grid-template-columns: 1fr; }
+      .hero-bento, .bento-3, .pricing-wrap, .popover-cols {
+        grid-template-columns: 1fr;
+      }
+      .mode-presets-grid, .menu-2026-grid, .hours-chart {
+        grid-template-columns: 1fr 1fr;
+      }
+      .nav-links { display: none; }
+      .hero-bento { padding: 32px 24px; }
+    }
+
+    /* 7. SİTE AÇILIŞ (SPLASH INTRO) & ANİMASYONLU LOGO VİTRİNİ */
+    .splash-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 42%, #2b231d 0%, #14110f 75%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s, transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+      animation: splashAutoHide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.9s forwards;
+      cursor: pointer;
+    }
+
+    .splash-intro.hidden {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      transform: scale(1.06) !important;
+      pointer-events: none !important;
+      display: none !important;
+    }
+
+    @keyframes splashAutoHide {
+      0% {
+        opacity: 1;
+        visibility: visible;
+        transform: scale(1);
+        pointer-events: auto;
+      }
+      99% {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.05);
+        pointer-events: none;
+      }
+      100% {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.05);
+        pointer-events: none;
+        z-index: -1;
+      }
+    }
+
+    .splash-logo-stage {
+      position: relative;
+      width: 176px;
+      height: 176px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .splash-orbit-ring {
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 2.5px dashed rgba(224, 122, 95, 0.55);
+      animation: orbitSpin 12s linear infinite;
+    }
+
+    .splash-orbit-ring-inner {
+      position: absolute;
+      inset: -2px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: #2a9d8f;
+      border-bottom-color: #f4a261;
+      animation: orbitSpin 3.2s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+    }
+
+    .splash-glow {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(42, 157, 143, 0.45) 0%, rgba(224, 122, 95, 0.25) 60%, transparent 100%);
+      filter: blur(18px);
+      animation: glowPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    .splash-logo-img {
+      width: 154px;
+      height: 154px;
+      border-radius: 50%;
+      position: relative;
+      z-index: 2;
+      display: block;
+      object-fit: contain;
+      background: #1a1613;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      animation: logoFloat 2.8s ease-in-out infinite;
+    }
+
+    .splash-title {
+      color: #ffffff;
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0 0 6px;
+    }
+
+    .splash-sub {
+      color: #d6cfc7;
+      font-size: 15px;
+      font-weight: 600;
+      margin: 0 0 24px;
+    }
+
+    .splash-progress-track {
+      width: 230px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .splash-progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2a9d8f, #f4a261, #e07a5f);
+      border-radius: 99px;
+      animation: loadProgress 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Hero İçi Canlı Animasyonlu Logo Rozeti */
+    .hero-logo-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 12px 24px 12px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+    }
+
+    .hero-logo-wrap {
+      position: relative;
+      width: 74px;
+      height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hero-logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      border-top-color: #6ee7b7;
+      border-right-color: #f4a261;
+      border-bottom-color: #e07a5f;
+      animation: orbitSpin 3.6s linear infinite;
+    }
+
+    .hero-logo-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -10px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(244, 162, 97, 0.45);
+      animation: orbitSpin 9s linear infinite reverse;
+    }
+
+    .hero-logo-wrap img {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: block;
+      object-fit: contain;
+      background: #1a1613;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      animation: logoFloat 3s ease-in-out infinite;
+    }
+
+    .brand img {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .brand:hover img {
+      transform: rotate(10deg) scale(1.12);
+    }
+
+    @keyframes orbitSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes glowPulse {
+      from { transform: scale(0.92); opacity: 0.65; }
+      to { transform: scale(1.12); opacity: 1; }
+    }
+
+    @keyframes logoEntrance {
+      0% { opacity: 0; transform: scale(0.55) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes textFadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes loadProgress {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SİTE AÇILIŞ (SPLASH INTRO) ANİMASYONU -->
+  <div class="splash-intro" id="splashIntro" title="Geçmek için tıklayın">
+    <div class="splash-logo-stage">
+      <div class="splash-glow"></div>
+      <div class="splash-orbit-ring"></div>
+      <div class="splash-orbit-ring-inner"></div>
+      <img src="logo/logo.png" alt="KafeniBul Animasyonlu Logo" class="splash-logo-img">
+    </div>
+    <h2 class="splash-title">KafeniBul</h2>
+    <p class="splash-sub">Pamukkale Öğrenci Kafe & Çalışma Rehberi · 2026</p>
+    <div class="splash-progress-track">
+      <div class="splash-progress-bar" id="splashBar"></div>
+    </div>
+  </div>
+
+  <!-- 1. ÜST KISIM: Yüzen Buzlu Cam (Floating Glass) Navbar -->
+  <header class="glass-header">
+    <div class="nav-capsule">
+      <a href="#" class="brand" id="replaySplashBtn" title="Açılış animasyonunu tekrar oynat">
+        <img src="logo/logo.png" alt="KafeniBul Logosu">
+        <span>KafeniBul</span>
+        <span class="brand-tag">Pamukkale 2026</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#kesfet">Kafe Stüdyosu</a>
+        <a href="#problem">Problem</a>
+        <a href="#ozellikler">6 Özellik</a>
+        <a href="#fiyatlar">Paketler</a>
+        <a href="#storyler">Storyler</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" id="quotaToggleBtn" class="quota-pill" title="Free / Premium Sınırını Test Et">
+          <span class="pulse-dot"></span>
+          <span id="quotaText">Free · 1/5 Hak</span>
+        </button>
+        <a href="#kesfet" class="btn btn-mint" style="padding: 8px 18px; font-size: 13px;">Hemen Başla</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. SPATIAL BENTO HERO -->
+  <section class="hero-wrapper">
+    <div class="container">
+      <div class="hero-bento">
+        <div>
+          <div class="hero-logo-banner">
+            <div class="hero-logo-wrap">
+              <img src="logo/logo.png" alt="KafeniBul Giriş Logosu">
+            </div>
+            <div>
+              <div style="font-size:13px; font-weight:800; color:#ffffff; letter-spacing:-0.01em;">KafeniBul · Pamukkale 2026</div>
+              <div style="font-size:11.5px; color:#6ee7b7; font-weight:700;">✨ PAÜ Kınıklı · Çamlık · Kampüs Rehberi</div>
+            </div>
+          </div>
+          <h1>Pamukkale'de dersine ve moduna <span>en uygun kafeyi</span> saniyeler içinde bul.</h1>
+          <p class="hero-lead">
+            Sınav haftası kütüphane dolduğunda kapı kapı priz ve sessiz masa arama. 2026 güncel kahve menü fiyatları, 1-5 yıldızlı sessizlik derecesi ve akıllı benzer mekan önerileri tek ekranda.
+          </p>
+          <div class="hero-cta-row">
+            <a href="#kesfet" class="btn btn-mint">Hemen Başla & Keşfet</a>
+            <a href="#fiyatlar" class="btn btn-ghost">Free / Premium Karşılaştır</a>
+          </div>
+          <div class="hero-micro-stats">
+            <span>🔌 <strong>1-5★</strong> Priz & Sessizlik Puanı</span>
+            <span>☕ <strong>2026 Güncel</strong> Menü Fiyatları</span>
+            <span>🧪 <strong>Simüle</strong> Ortam Verisi</span>
+          </div>
+        </div>
+
+        <div class="bento-right-stack">
+          <div class="mini-bento-card">
+            <div class="bento-num">8 Seçkin</div>
+            <div class="bento-lbl">Pamukkale Öğrenci Kafesi (Örnek Veri)</div>
+          </div>
+          <div class="mini-bento-card">
+            <div class="bento-num">85 – 165 ₺</div>
+            <div class="bento-lbl">2026 Güncel Filtre Kahve Bandı</div>
+          </div>
+          <div class="mini-bento-card wide">
+            <div>
+              <div style="font-size:12px; font-weight:800; color:#f4a261; text-transform:uppercase;">💡 Öneri Motoru Aktif</div>
+              <div style="font-size:14.5px; font-weight:700; margin-top:2px;">"Bunu da Deneyebilirsin" Eşleşmesi</div>
+              <div style="font-size:12px; color:#b5ada2;">Priz, sessizlik ve bütçe yakınlığına göre alternatif mekan önerir.</div>
+            </div>
+            <span style="background:rgba(110,231,183,0.2); color:#6ee7b7; padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800; white-space:nowrap;">%98 Uyum</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. CANLI UYGULAMA: HIZLI MODLAR & APPLE FİLTRELEME STÜDYOSU -->
+  <section id="kesfet" class="studio-section">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 26px;">
+        <span class="code-pill" style="margin-bottom:6px;">CANLI KEŞİF MOTORU</span>
+        <h2>Bugün Hangi Modda Çalışacaksın?</h2>
+        <p>Tek dokunuşla hazır öğrenci modlarından birini seç veya Filtreleme Menüsünden kendi kriterlerini oluştur.</p>
+      </div>
+
+      <!-- Öneri Motoru: cümleyle arama -->
+      <div class="ai-panel">
+        <strong style="font-size:18px;">Nasıl bir yerde çalışmak istiyorsun?</strong>
+        <form class="ai-form" id="aiForm">
+          <input type="text" id="aiInput" minlength="2" maxlength="300" required aria-label="Aradığın çalışma ortamı" placeholder="Örn. loş ışıklı, sakin ve gürültüsüz bir yer">
+          <button type="submit" class="btn btn-mint" id="aiSubmit">Mekân Öner</button>
+        </form>
+        <div class="ai-row">
+          <button type="button" class="ai-chip" data-ask="Loş ışıklı, sakin ve gürültüsüz bir yer">Loş ve sakin</button>
+          <button type="button" class="ai-chip" data-ask="Aydınlık, bol prizli ve kalabalık olmayan bir yer">Aydınlık ve prizli</button>
+          <button type="button" class="ai-chip" data-ask="Ekiple konuşabileceğimiz hareketli, grup masası olan bir yer">Grup çalışması</button>
+          <button type="button" class="ai-chip" id="aiLocationBtn">📍 Mesafeyi konumuma göre ölç</button>
+        </div>
+        <p class="ai-note" id="aiSource">Gürültü, ışık, kalabalık, sıcaklık ve nem değerleri simülasyondur, gerçek ölçüm değildir.</p>
+        <div id="aiOutput" hidden>
+          <p class="ai-note" id="aiSummary" aria-live="polite"></p>
+          <div class="ai-results">
+            <div class="ai-top" id="aiTop"></div>
+            <div>
+              <div id="aiMap"></div>
+              <p class="ai-note">Yeşil: uygun · Sarı: orta düzeyde uygun · Kırmızı: uygun değil</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Smart Mood Presets -->
+      <div class="mode-presets-grid" id="presetModes">
+        <button type="button" class="preset-card" data-preset="exam">
+          <div class="preset-icon">🔥</div>
+          <div class="preset-info">
+            <strong>Vize / Final Kampı</strong>
+            <span>5★ Sessizlik + 5★ Bol Priz</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" data-preset="coding">
+          <div class="preset-icon">💻</div>
+          <div class="preset-info">
+            <strong>Yazılım & Gece Modu</strong>
+            <span>100+ Mbps Fiber + Priz Garantili</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" data-preset="budget">
+          <div class="preset-icon">🪙</div>
+          <div class="preset-info">
+            <strong>Ay Sonu Öğrenci Dostu</strong>
+            <span>Filtre Kahve ≤ 130 TL</span>
+          </div>
+        </button>
+        <button type="button" class="preset-card" data-preset="group">
+          <div class="preset-icon">👥</div>
+          <div class="preset-info">
+            <strong>Grup & Sunum Masası</strong>
+            <span>6+ Kişilik Ekip Masaları</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Unified Apple Command Bar -->
+      <div class="command-bar-wrap">
+        <div class="command-bar">
+          <div class="cmd-row-top">
+            <div class="apple-segmented" id="regionPills">
+              <button type="button" class="seg-item active" data-region="all">Tüm Pamukkale (Genel)</button>
+              <button type="button" class="seg-item" data-region="kinikli">Kınıklı Caddesi</button>
+              <button type="button" class="seg-item" data-region="camlik">Çamlık Bölgesi</button>
+              <button type="button" class="seg-item" data-region="kampus">PAÜ Kampüs İçi</button>
+            </div>
+
+            <div class="search-pill-box">
+              <span class="s-ic">🔍</span>
+              <input type="text" id="searchInput" placeholder="Kafe adı, cadde veya özellik ara...">
+            </div>
+          </div>
+
+          <div class="cmd-row-bottom">
+            <div class="filter-chips">
+              <button type="button" class="f-chip" data-filter="has_plug">⚡ Bol Prizli</button>
+              <button type="button" class="f-chip" data-filter="min_quiet">🤫 Sessiz Ortam (4★+)</button>
+              <button type="button" class="f-chip" data-filter="max_price">☕ Ekonomik Kahve (≤ 130 TL)</button>
+              <button type="button" class="f-chip" data-filter="has_group">👥 Grup Masası</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:10px;">
+              <button type="button" class="btn btn-espresso" id="toggleFilterMenuBtn" style="padding: 8px 18px; font-size: 13px;">
+                <span>🎛️ Filtreleme Menüsü</span>
+                <span id="filterCountBadge" style="display:none; background:var(--terracotta); color:#fff; width:19px; height:19px; border-radius:50%; font-size:11px; align-items:center; justify-content:center;">0</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Açılır Detaylı Filtreleme Menüsü (Popover) -->
+        <div class="studio-popover" id="filterPopover">
+          <div class="popover-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid var(--border);">
+              <strong style="font-size:17px;">🎛️ Detaylı Kafe Filtreleme Stüdyosu (2026 Güncel)</strong>
+              <button type="button" id="closeFilterMenuBtn" style="border:0; background:var(--surface-alt); width:30px; height:30px; border-radius:50%; cursor:pointer; font-weight:800;">✕</button>
+            </div>
+
+            <div class="popover-cols">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                  <span>Minimum Sessizlik Yıldızı</span>
+                  <span id="quietValDisplay" style="color:var(--mint-dark); font-weight:800;">Tümü (1★+)</span>
+                </div>
+                <input type="range" id="quietSlider" min="1" max="5" value="1" step="1" class="apple-slider">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+                  <span>1★ Sosyal</span>
+                  <span>3★ Dengeli</span>
+                  <span>5★ Kütüphane</span>
+                </div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+                  <span>Maksimum Filtre Kahve Bütçesi</span>
+                  <span id="priceValDisplay" style="color:var(--terracotta-dark); font-weight:800;">175 TL</span>
+                </div>
+                <input type="range" id="priceSlider" min="85" max="175" value="175" step="5" class="apple-slider">
+                <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted);">
+                  <span>85 TL (Kampüs)</span>
+                  <span>130 TL (Ortalama)</span>
+                  <span>175 TL</span>
+                </div>
+              </div>
+
+              <div>
+                <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Mekan Donanımları</div>
+                <div class="switch-line">
+                  <span>⚡ Her masada priz garantisi</span>
+                  <label class="ios-switch"><input type="checkbox" id="switchPlug"><span class="ios-track"></span></label>
+                </div>
+                <div class="switch-line">
+                  <span>👥 6+ kişilik grup çalışma masası</span>
+                  <label class="ios-switch"><input type="checkbox" id="switchGroup"><span class="ios-track"></span></label>
+                </div>
+                <div class="switch-line">
+                  <span>🌿 Açık hava / bahçe terası</span>
+                  <label class="ios-switch"><input type="checkbox" id="switchTerrace"><span class="ios-track"></span></label>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:14px; border-top:1px solid var(--border);">
+              <button type="button" id="resetAllFiltersBtn" class="btn btn-ghost" style="padding:8px 18px;">Tümünü Sıfırla</button>
+              <button type="button" id="applyFiltersBtn" class="btn btn-mint" style="padding:8px 22px;">Filtreleri Uygula</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sonuç Sayısı ve Sıralama -->
+      <div class="toolbar-row">
+        <div id="resultsCount" style="font-size:15px; font-weight:800;">8 kafe listeleniyor</div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:13px; color:var(--text-muted); font-weight:600;">Sıralama:</span>
+          <select id="sortSelect" style="padding:7px 14px; border-radius:99px; border:1px solid var(--border-strong); background:#fff; font-size:13px; font-weight:700; outline:none;">
+            <option value="recommended">Önerilen Sıralama</option>
+            <option value="quiet">En Sessiz Mekanlar (★)</option>
+            <option value="plug">En Bol Prizli Mekanlar (★)</option>
+            <option value="price_asc">En Uygun Kahve Fiyatı (₺)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Kafe Kartları Izgarası -->
+      <div class="cafe-cards-grid" id="cafeGrid"></div>
+    </div>
+  </section>
+
+  <!-- 4. PROBLEM BÖLÜMÜ -->
+  <section id="problem" class="section-block" style="background: var(--surface-alt);">
+    <div class="container">
+      <div class="section-header">
+        <span class="code-pill">ÇÖZÜLEN PROBLEM</span>
+        <h2>Kınıklı'da Kafe Aramak Neden Yorucu?</h2>
+        <p>Pamukkale Üniversitesi öğrencilerinin özellikle vize ve final dönemlerinde yaşadığı 3 gerçek sorun:</p>
+      </div>
+
+      <div class="bento-3">
+        <div class="bento-box">
+          <div style="font-size:36px; margin-bottom:12px;">🔌</div>
+          <h3 style="margin:0 0 8px;">Priz Yanı Boş Masa Çilesi</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">Bilgisayarla ders çalışmak için 3-4 farklı kafeyi dolaşıp prizli masaların dolu olduğunu görmek öğrencinin hem motivasyonunu hem de en verimli saatlerini tüketir.</p>
+        </div>
+        <div class="bento-box">
+          <div style="font-size:36px; margin-bottom:12px;">🔊</div>
+          <h3 style="margin:0 0 8px;">Gürültü ve Müzik Sürprizi</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">Genel harita uygulamalarında "ders çalışma sessizliği" filtresi yoktur. Sakin sanılan bir kafede yüksek müzik yüzünden odaklanmak imkânsız hale gelir.</p>
+        </div>
+        <div class="bento-box">
+          <div style="font-size:36px; margin-bottom:12px;">💸</div>
+          <h3 style="margin:0 0 8px;">Güncel Menü & Alternatif Eksikliği</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">İçeri girmeden güncel kahve fiyatlarını görememek ve seçilen kafe dolu olduğunda aynı standartta alternatif bir kafeyi hemen bulamamak.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ÖZELLİKLER BÖLÜMÜ (ÖZ-01 .. ÖZ-06) -->
+  <section id="ozellikler" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <span class="code-pill" style="background:var(--mint-soft); color:var(--mint-dark);">ÜRÜN KAPSAMI</span>
+        <h2>Altı Temel Özellikte KafeniBul</h2>
+        <p>KafeniBul'un temel ürün kapsamı.</p>
+      </div>
+
+      <div class="bento-3">
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-01</span>
+          <h3 style="margin:0 0 8px;">Kayıt ve Giriş</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">E-posta ve şifreyle güvenli öğrenci hesabı açma; favori çalışma kafelerini profiline kaydetme.</p>
+        </div>
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-02</span>
+          <h3 style="margin:0 0 8px;">Bölge Seçimi & Kafe Kataloğu</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">Kınıklı, Çamlık, Kampüs İçi veya Tüm Pamukkale genelinde mekan listeleme.</p>
+        </div>
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-03</span>
+          <h3 style="margin:0 0 8px;">1-5 Yıldızlı Öğrenci Filtreleme</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">Priz bolluğu, sessizlik derecesi, Wi-Fi hızı, 2026 güncel kahve bütçesi ve grup masası kriterleriyle filtreleme.</p>
+        </div>
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-04</span>
+          <h3 style="margin:0 0 8px;">Detay, Menü, Yoğunluk & Yorumlar</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">2026 menü fiyatlarını, saatlik yoğunluk grafiğini, harita konumunu görme ve şeffaf öğrenci yorumu ekleme.</p>
+        </div>
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-05</span>
+          <h3 style="margin:0 0 8px;">"Bunu da Deneyebilirsin" Motoru</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">İncelenen kafenin sessizlik ve priz puanına en çok benzeyen 2 alternatif kafeyi yüzdesel eşleşmeyle önerme.</p>
+        </div>
+        <div class="bento-box">
+          <span class="code-pill">ÖZ-06</span>
+          <h3 style="margin:0 0 8px;">Free / Premium Kota Yönetimi</h3>
+          <p style="margin:0; color:var(--text-muted); font-size:14.5px;">Ücretsiz pakette günlük 5 kafe detay inceleme sınırı ve kota dolduğunda Premium'a geçiş ekranı.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. FİYATLANDIRMA (FREE / PREMIUM) -->
+  <section id="fiyatlar" class="section-block" style="background: var(--surface-alt);">
+    <div class="container">
+      <div class="section-header">
+        <span class="code-pill">PAKET KARŞILAŞTIRMASI</span>
+        <h2>Öğrenci Bütçesine Dost Paketler</h2>
+        <p>2026 yılında tek bir filtre kahve fiyatının (115–165 TL) dörtte birine tüm ay sınırsız keşif.</p>
+      </div>
+
+      <div class="pricing-wrap">
+        <div class="plan-card">
+          <h3 style="margin:0; font-size:22px;">Free (Ücretsiz)</h3>
+          <p style="color:var(--text-muted); font-size:14px; margin:4px 0 0;">Temel kampüs keşfi için</p>
+          <div class="plan-price">0 TL <span>/ her zaman</span></div>
+          <ul class="plan-ul">
+            <li>✓ Pamukkale kafe kataloğu ve bölge filtreleme</li>
+            <li>✓ 1-5 yıldızlı priz ve sessizlik puanlarını görme</li>
+            <li>✓ Günde en fazla <strong>5 kafe detay</strong> incelemesi</li>
+            <li>✓ En fazla 3 favori kafe kaydetme</li>
+            <li>✓ Temel benzer mekan önerisi</li>
+          </ul>
+          <a href="#kesfet" class="btn btn-ghost" style="width:100%;">Ücretsiz Başla</a>
+        </div>
+
+        <div class="plan-card pro">
+          <span class="pro-ribbon">ÖĞRENCİ FAVORİSİ</span>
+          <h3 style="margin:0; font-size:22px;">Premium KafePass</h3>
+          <p style="color:#b5ada2; font-size:14px; margin:4px 0 0;">Sınav dönemleri ve yoğun çalışanlar için</p>
+          <div class="plan-price">29 TL <span>/ ay (Yıllık 249 TL)</span></div>
+          <ul class="plan-ul">
+            <li>★ <strong>Sınırsız</strong> kafe detayı, menü ve yorum inceleme</li>
+            <li>★ <strong>Sınırsız</strong> favori listesi ve ders çalışma koleksiyonu</li>
+            <li>★ <strong>Canlı Saatlik Yoğunluk & Boş Priz Tahmini</strong></li>
+            <li>★ Sınav haftası sessiz masa garantili mekan bildirimleri</li>
+            <li>★ Anlaşmalı Kınıklı kafelerinde %15 öğrenci indirimi</li>
+          </ul>
+          <button type="button" onclick="activateDemoPremium()" class="btn btn-mint" style="width:100%;">Demo Premium'u Aktif Et</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. STORY GALERİSİ (3 ADET DİKEY STORY) -->
+  <section id="storyler" class="section-block">
+    <div class="container">
+      <div class="section-header">
+        <span class="code-pill">SOSYAL MEDYA KAMPANYASI</span>
+        <h2>Üç Story'de KafeniBul</h2>
+        <p>Problem, çözüm ve paket çağrısını içeren 1080×1920 dikey Instagram hikayelerimiz.</p>
+      </div>
+
+      <div class="bento-3">
+        <div class="story-frame">
+          <img src="stories/story-1.jpg" alt="Story 1 - Problem: Kınıklı'da priz ve sessiz kafe arama sorunu" width="1080" height="1920">
+          <div class="story-meta">
+            <h4 style="margin:0 0 4px;">01 · Problem Story'si</h4>
+            <p style="margin:0; font-size:13px; color:var(--text-muted);">Ders çalışacak sessiz kafe ve boş priz ararken yaşanan zaman kaybı.</p>
+          </div>
+        </div>
+
+        <div class="story-frame">
+          <img src="stories/story-2.jpg" alt="Story 2 - Çözüm: KafeniBul filtreleme ve benzer mekan önerisi" width="1080" height="1920">
+          <div class="story-meta">
+            <h4 style="margin:0 0 4px;">02 · Çözüm Story'si</h4>
+            <p style="margin:0; font-size:13px; color:var(--text-muted);">KafeniBul ile nokta atışı filtreleme ve "Bunu da Deneyebilirsin" öneri motoru.</p>
+          </div>
+        </div>
+
+        <div class="story-frame">
+          <img src="stories/story-3.jpg" alt="Story 3 - Free ve Premium paketler ile hemen dene çağrısı" width="1080" height="1920">
+          <div class="story-meta">
+            <h4 style="margin:0 0 4px;">03 · Paketler & Hemen Dene</h4>
+            <p style="margin:0; font-size:13px; color:var(--text-muted);">0 TL Free / 29 TL Premium karşılaştırması ve kafenibul.app çağrısı.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. ALT KISIM (FOOTER) -->
+  <footer>
+    <div class="container">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; padding-bottom:26px; border-bottom:1px solid rgba(255,255,255,0.1);">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="logo/logo.png" alt="KafeniBul Logo" style="width:42px; height:42px; border-radius:50%;">
+          <div>
+            <strong style="font-size:19px; color:#ffffff;">KafeniBul</strong>
+            <div style="font-size:13px; color:#a8a096;">Pamukkale'de dersine ve moduna en uygun kafeyi saniyeler içinde bul.</div>
+          </div>
+        </div>
+        <div style="font-size:13.5px; text-align:right;">
+          <div><strong>Birincil Alan Adı:</strong> kafenibul.app · <strong>Alternatif:</strong> kafenibul.net</div>
+          <div style="color:#a8a096; margin-top:4px;">İletişim: iletisim@kafenibul.app · Pamukkale / Denizli</div>
+        </div>
+      </div>
+      <div style="padding-top:22px; font-size:12.5px; color:#8f877d; text-align:center;">
+        MUHF-402 – Yapay Zekâ Destekli Çalışma Alanı Öneri Sistemi · Sait Eren Mak<br>Öğrenci projesidir: kafe bilgileri, fiyatlar ve yorumlar örnek veri, ortam değerleri simülasyondur. Eklediğin yorum yalnızca kendi cihazında görünür.
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: ZENGİN KAFE DETAY STÜDYOSU -->
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-window">
+      <button type="button" class="close-btn" id="modalCloseBtn">✕</button>
+
+      <div class="modal-banner" id="modalBanner">
+        <div id="modalBannerSvg"></div>
+        <div class="modal-banner-content">
+          <div style="display:flex; gap:8px; margin-bottom:8px;">
+            <span class="glass-tag" id="modalRegionBadge">Kınıklı</span>
+            <span class="price-pill-2026" id="modalPriceVal">Filtre Kahve: 140 TL</span>
+          </div>
+          <h2 id="modalCafeName" style="margin:0 0 6px; font-size:26px; font-weight:800;">Kafe Adı</h2>
+          <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+            <span id="modalCafeAddress" style="font-size:13px; opacity:0.95;">📍 Adres</span>
+            <button type="button" id="modalOpenMapBtn" class="btn btn-mint" style="padding:7px 15px; font-size:12.5px; box-shadow:0 4px 14px rgba(0,0,0,0.3);">
+              🗺️ Haritada Gör
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- 2026 Güncel Menü Fiyat Listesi -->
+        <div>
+          <strong style="font-size:14px; display:block; margin-bottom:10px;">☕ 2026 Güncel Menü Fiyatları (Ortalama Öğrenci Menüsü)</strong>
+          <div class="menu-2026-grid" id="modalMenuGrid"></div>
+        </div>
+
+        <!-- Mekan Açıklaması ve Saatlik Yoğunluk -->
+        <div style="display:grid; grid-template-columns: 1.2fr 0.8fr; gap:18px; align-items:center;">
+          <div>
+            <strong style="font-size:15px; display:block; margin-bottom:6px;">📖 Çalışma Ortamı & Priz Düzeni</strong>
+            <p id="modalDesc" style="margin:0 0 12px; font-size:13.5px; color:#3f3b36; line-height:1.55;"></p>
+            <div id="modalTags" class="card-tags"></div>
+          </div>
+          <div>
+            <strong style="font-size:13px; display:block; margin-bottom:8px; text-align:center;">📊 Saatlik Ortalama Yoğunluk (Popüler Saatler)</strong>
+            <div class="hours-chart" id="modalHoursChart"></div>
+          </div>
+        </div>
+
+        <!-- "Bunu da Deneyebilirsin" Benzer Kafe Önerileri -->
+        <div style="background:rgba(42,157,143,0.08); border:1px solid rgba(42,157,143,0.28); border-radius:20px; padding:18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:15px; color:var(--mint-dark);">💡 Bunu da Deneyebilirsin (Benzer Özellikli Kafeler)</strong>
+            <span style="font-size:11px; font-weight:800; background:var(--mint); color:#fff; padding:3px 10px; border-radius:99px;">Akıllı Öneri</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;" id="modalSimilarCards"></div>
+        </div>
+
+        <!-- Şeffaf Öğrenci Yorumları -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+            <strong style="font-size:15px;">💬 Şeffaf Öğrenci Yorumları</strong>
+            <span id="modalReviewCount" style="font-size:12px; font-weight:700; color:var(--text-muted);"></span>
+          </div>
+          <div id="modalReviewsList"></div>
+
+          <form id="addReviewForm" style="background:var(--surface-alt); padding:16px; border-radius:16px; margin-top:12px;">
+            <strong style="display:block; margin-bottom:10px; font-size:13.5px;">Deneyimini ve Yıldız Puanını Paylaş</strong>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px;">
+              <input type="text" id="reviewerName" placeholder="Adın Soyadın / Bölümün" required style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-strong);">
+              <select id="reviewRating" style="padding:9px 12px; border-radius:10px; border:1px solid var(--border-strong);">
+                <option value="5">★★★★★ (5/5) Çok Memnunum</option>
+                <option value="4">★★★★☆ (4/5) Gayet İyi</option>
+                <option value="3">★★★☆☆ (3/5) Ortalama</option>
+                <option value="2">★★☆☆☆ (2/5) Gürültülü</option>
+                <option value="1">★☆☆☆☆ (1/5) Uygun Değil</option>
+              </select>
+            </div>
+            <textarea id="reviewComment" rows="2" placeholder="Priz durumu, kahve lezzeti ve sessizlik hakkındaki yorumun..." required style="width:100%; padding:9px 12px; border-radius:10px; border:1px solid var(--border-strong); margin-bottom:8px;"></textarea>
+            <button type="submit" class="btn btn-mint" style="width:100%; padding:10px;">Yorumu Yayınla</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: GERÇEK GOOGLE HARİTALAR KONUM & YOL TARİFİ PENCERESİ -->
+  <div class="modal-backdrop" id="mapModal">
+    <div class="modal-window" style="max-width: 680px;">
+      <button type="button" class="close-btn" id="mapCloseBtn">✕</button>
+      <div style="background:var(--espresso); color:#fff; padding:22px 28px;">
+        <span style="font-size:11px; font-weight:800; color:#6ee7b7; text-transform:uppercase;">📍 CANLI GOOGLE HARİTALAR KONUMU & ULAŞIM</span>
+        <h3 id="mapModalTitle" style="margin:4px 0; font-size:22px;">Kafe Konumu</h3>
+        <div id="mapModalAddress" style="font-size:13px; opacity:0.9;"></div>
+      </div>
+      <div class="modal-body" style="gap:16px;">
+        <div class="campus-map-box" style="height: 330px; border-radius: 18px; overflow: hidden; position: relative; background: #e6f0ec;">
+          <iframe
+            id="googleMapIframe"
+            title="Kafe Google Haritalar Konumu"
+            width="100%"
+            height="100%"
+            style="border:0; position:relative; z-index:2;"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            src="">
+          </iframe>
+        </div>
+        <div class="menu-2026-grid" style="grid-template-columns:1fr 1fr 1fr;">
+          <div class="menu-item-box"><span class="m-name">🚶 PAÜ Kapısına</span><span class="m-price" id="mapWalkTime" style="color:var(--espresso); font-size:14px;">3 dk</span></div>
+          <div class="menu-item-box"><span class="m-name">🚌 Otobüs Hatları</span><span class="m-price" id="mapBusLines" style="color:var(--espresso); font-size:14px;">120, 300</span></div>
+          <div class="menu-item-box"><span class="m-name">📍 Koordinat</span><span class="m-price" id="mapRegionName" style="color:var(--mint-dark); font-size:13px;">Kınıklı</span></div>
+        </div>
+        <div id="mapDirectionsNote" style="background:var(--surface-alt); padding:12px 14px; border-radius:12px; font-size:13px; color:var(--text-main);"></div>
+        <a id="externalGoogleMapsBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-mint" style="width:100%; padding:13px; font-size:14px; text-align:center;">
+          🗺️ Google Maps'te Tam Ekran Aç & Yol Tarifi Al ↗
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO" crossorigin="anonymous"></script>
+  <script src="cafes.js"></script>
+  <script src="static-api.js"></script>
+  <script>
+    // Her kafe için özel mimari ambiyans SVG üreteci
+    function getSceneSVG(theme, accent) {
+      const themes = {
+        library: `<svg class="scene-svg-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1916"/><stop offset="100%" stop-color="#3d2c22"/></linearGradient></defs>
+          <rect width="400" height="220" fill="url(#g1)"/>
+          <rect x="25" y="30" width="110" height="140" rx="6" fill="#2b211b" stroke="#523d30" stroke-width="2"/>
+          <line x1="35" y1="60" x2="125" y2="60" stroke="#7a5943" stroke-width="4"/><line x1="35" y1="90" x2="125" y2="90" stroke="#e07a5f" stroke-width="4"/><line x1="35" y1="120" x2="115" y2="120" stroke="#2a9d8f" stroke-width="4"/>
+          <circle cx="290" cy="55" r="28" fill="rgba(244,162,97,0.22)"/><circle cx="290" cy="55" r="10" fill="#f4a261"/>
+          <line x1="290" y1="0" x2="290" y2="45" stroke="#f4a261" stroke-width="2"/>
+          <rect x="215" y="135" width="140" height="10" rx="4" fill="#8a6248"/>
+          <polygon points="255,135 265,108 305,108 295,135" fill="#6ee7b7" opacity="0.85"/>
+        </svg>`,
+        campus: `<svg class="scene-svg-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#132a26"/><stop offset="100%" stop-color="#1f473f"/></linearGradient></defs>
+          <rect width="400" height="220" fill="url(#g2)"/>
+          <circle cx="320" cy="50" r="35" fill="rgba(110,231,183,0.18)"/>
+          <path d="M0 165 Q100 145 200 165 T400 160 L400 220 L0 220 Z" fill="#2a9d8f" opacity="0.35"/>
+          <rect x="60" y="95" width="120" height="65" rx="8" fill="#203b35" stroke="#3fb9a8" stroke-width="2"/>
+          <circle cx="120" cy="125" r="14" fill="#f4a261"/>
+        </svg>`,
+        forest: `<svg class="scene-svg-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#192721"/><stop offset="100%" stop-color="#2e463b"/></linearGradient></defs>
+          <rect width="400" height="220" fill="url(#g3)"/>
+          <polygon points="70,45 35,135 105,135" fill="#2a9d8f" opacity="0.45"/>
+          <polygon points="115,35 75,145 155,145" fill="#3fb9a8" opacity="0.35"/>
+          <circle cx="305" cy="65" r="24" fill="#f4a261" opacity="0.8"/>
+          <rect x="210" y="130" width="150" height="12" rx="5" fill="#b07d56"/>
+        </svg>`,
+        tech: `<svg class="scene-svg-bg" viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <defs><linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#141824"/><stop offset="100%" stop-color="#232b3e"/></linearGradient></defs>
+          <rect width="400" height="220" fill="url(#g4)"/>
+          <rect x="110" y="65" width="85" height="55" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <rect x="210" y="65" width="85" height="55" rx="6" fill="#1e293b" stroke="#6ee7b7" stroke-width="2"/>
+          <rect x="85" y="135" width="230" height="10" rx="4" fill="#475569"/>
+        </svg>`
+      };
+      return themes[theme] || themes.library;
+    }
+
+    const state = {
+      cafes: [],
+      scores: {},
+      location: null,
+      region: 'all',
+      has_plug: false,
+      min_quiet: null,
+      max_price: null,
+      has_group: false,
+      has_terrace: false,
+      search: '',
+      sort: 'recommended',
+      activePreset: null,
+      currentCafeId: null,
+      isPremium: false,
+      viewCount: 1,
+      maxFreeViews: 5
+    };
+
+    const cafeGrid = document.getElementById('cafeGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    const regionPills = document.querySelectorAll('.seg-item');
+    const quickChips = document.querySelectorAll('.f-chip');
+    const presetCards = document.querySelectorAll('.preset-card');
+    const filterPopover = document.getElementById('filterPopover');
+    const toggleFilterMenuBtn = document.getElementById('toggleFilterMenuBtn');
+    const closeFilterMenuBtn = document.getElementById('closeFilterMenuBtn');
+    const filterCountBadge = document.getElementById('filterCountBadge');
+    const quietSlider = document.getElementById('quietSlider');
+    const quietValDisplay = document.getElementById('quietValDisplay');
+    const priceSlider = document.getElementById('priceSlider');
+    const priceValDisplay = document.getElementById('priceValDisplay');
+    const switchPlug = document.getElementById('switchPlug');
+    const switchGroup = document.getElementById('switchGroup');
+    const switchTerrace = document.getElementById('switchTerrace');
+    const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+    const resetAllFiltersBtn = document.getElementById('resetAllFiltersBtn');
+    const detailModal = document.getElementById('detailModal');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+    const mapModal = document.getElementById('mapModal');
+    const mapCloseBtn = document.getElementById('mapCloseBtn');
+    const addReviewForm = document.getElementById('addReviewForm');
+    const quotaToggleBtn = document.getElementById('quotaToggleBtn');
+    const quotaText = document.getElementById('quotaText');
+
+    function esc(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    async function api(path, body) {
+      return staticApi(path, body);
+      const res = await fetch(path, body && {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) throw new Error(`${path}: ${res.status}`);
+      return res.json();
+    }
+
+    function conditionsHTML(c) {
+      return `
+        <div class="conditions-strip" title="${c.source === 'sensor' ? 'Sensör ölçümü' : 'Simüle değer'}">
+          <span>🔊 <strong>${Math.round(c.noise_db)} dB</strong></span>
+          <span>💡 <strong>${Math.round(c.light_lux)} lux</strong></span>
+          <span>👥 <strong>%${Math.round(c.crowd_pct)}</strong> dolu</span>
+          <span>🌡️ <strong>${c.temperature_c.toFixed(1)}°</strong></span>
+          <span>💧 <strong>%${Math.round(c.humidity_pct)}</strong> nem</span>
+        </div>`;
+    }
+
+    function renderStars(n) {
+      return '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+    }
+
+    function getSimilarCafes(targetCafe) {
+      return state.cafes
+        .filter(c => c.id !== targetCafe.id)
+        .map(other => {
+          const dQuiet = Math.abs(targetCafe.quiet_score - other.quiet_score) / 4;
+          const dPlug = Math.abs(targetCafe.plug_score - other.plug_score) / 4;
+          const dWifi = Math.abs(targetCafe.wifi_score - other.wifi_score) / 4;
+          const dPrice = Math.min(Math.abs(targetCafe.coffee_price - other.coffee_price) / 80, 1);
+          const dist = (dQuiet * 0.35) + (dPlug * 0.35) + (dWifi * 0.15) + (dPrice * 0.15);
+          return { ...other, similarity: Math.round((1 - dist) * 100) };
+        })
+        .sort((a, b) => b.similarity - a.similarity)
+        .slice(0, 2);
+    }
+
+    function filterAndRender() {
+      let list = state.cafes.filter(c => {
+        if (state.region !== 'all' && c.region !== state.region) return false;
+        if (state.has_plug && !c.has_plug) return false;
+        if (state.min_quiet && c.quiet_score < state.min_quiet) return false;
+        if (state.max_price && c.coffee_price > state.max_price) return false;
+        if (state.has_group && !c.has_group_tables) return false;
+        if (state.has_terrace && !c.has_terrace) return false;
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          if (!c.name.toLowerCase().includes(q) && !c.address.toLowerCase().includes(q) && !c.short_desc.toLowerCase().includes(q)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (state.sort === 'recommended') list.sort((a, b) => (state.scores[b.id]?.score ?? 0) - (state.scores[a.id]?.score ?? 0));
+      else if (state.sort === 'quiet') list.sort((a, b) => b.quiet_score - a.quiet_score);
+      else if (state.sort === 'plug') list.sort((a, b) => b.plug_score - a.plug_score);
+      else if (state.sort === 'price_asc') list.sort((a, b) => a.coffee_price - b.coffee_price);
+
+      if (list.length === 0) {
+        const fallback = state.cafes.slice(0, 2);
+        resultsCount.textContent = `Tam eşleşen bulunamadı · En yakın 2 alternatif öneriliyor`;
+        cafeGrid.innerHTML = fallback.map(c => createCardHTML(c)).join('');
+      } else {
+        resultsCount.textContent = `${list.length} Pamukkale kafesi listeleniyor (örnek veri)`;
+        cafeGrid.innerHTML = list.map(c => createCardHTML(c)).join('');
+      }
+
+      updateBadgeCount();
+    }
+
+    function createCardHTML(cafe) {
+      return `
+        <article class="cafe-card" onclick="openCafeDetail(${cafe.id})">
+          <div class="card-visual-scene">
+            ${getSceneSVG(cafe.theme)}
+            <div class="scene-top-badges">
+              <span class="glass-tag">${cafe.region_title}</span>
+              <span class="price-pill-2026">☕ ${cafe.coffee_price} TL</span>
+            </div>
+            <div class="scene-bottom-badges">
+              <span class="live-occ-pill">${cafe.occupancy}</span>
+              <span class="glass-tag">📶 ${cafe.wifi_speed}</span>
+            </div>
+          </div>
+
+          <div class="card-body">
+            <div class="card-title-row">
+              <h3>${cafe.name}</h3>
+              ${state.scores[cafe.id]
+                ? `<span class="score-pill score-${state.scores[cafe.id].level}">%${state.scores[cafe.id].score} uygun</span>`
+                : `<span class="rating-pill">★ ${cafe.average_rating ?? '-'}</span>`}
+            </div>
+
+            <div class="address-map-bar">
+              <span class="addr-text">📍 ${cafe.address}</span>
+              <button type="button" class="map-btn-mini" onclick="event.stopPropagation(); openMapModal(${cafe.id})">
+                🗺️ Haritada Gör
+              </button>
+            </div>
+
+            ${conditionsHTML(cafe.conditions)}
+
+            <div class="dual-metrics-box">
+              <div class="dm-item">
+                <span class="lbl">🤫 Sessizlik Derecesi</span>
+                <span class="stars">${renderStars(cafe.quiet_score)}</span>
+              </div>
+              <div class="dm-item" style="text-align:right;">
+                <span class="lbl">🔌 Priz Bolluğu</span>
+                <span class="stars">${renderStars(cafe.plug_score)}</span>
+              </div>
+            </div>
+
+            <div class="menu-mini-strip">
+              <span>Filtre: <strong>${cafe.menu.filtre}</strong></span>
+              <span>Americano: <strong>${cafe.menu.americano}</strong></span>
+              <span>Çay: <strong>${cafe.menu.cay}</strong></span>
+            </div>
+
+            <p class="card-desc">${cafe.short_desc}</p>
+
+            <div class="card-tags">
+              ${cafe.tags.map(t => `<span class="tag-chip">${t}</span>`).join('')}
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function openCafeDetail(cafeId) {
+      if (!state.isPremium && state.viewCount >= state.maxFreeViews) {
+        alert('Ücretsiz günlük 5 kafe detay inceleme sınırına ulaştınız! Sınırsız inceleme için "Demo Premium\'u Aktif Et" butonuna tıklayabilirsiniz.');
+        return;
+      }
+
+      const cafe = state.cafes.find(c => c.id === cafeId);
+      if (!cafe) return;
+
+      state.currentCafeId = cafeId;
+      state.viewCount++;
+      updateQuotaUI();
+
+      document.getElementById('modalBannerSvg').innerHTML = getSceneSVG(cafe.theme);
+      document.getElementById('modalCafeName').textContent = cafe.name;
+      document.getElementById('modalRegionBadge').textContent = cafe.region_title;
+      document.getElementById('modalCafeAddress').textContent = '📍 ' + cafe.address + ' (' + cafe.walk_time + ')';
+      document.getElementById('modalPriceVal').textContent = 'Filtre Kahve: ' + cafe.coffee_price + ' TL';
+      document.getElementById('modalDesc').textContent = cafe.detailed_desc;
+      document.getElementById('modalTags').innerHTML = cafe.tags.map(t => `<span class="tag-chip">${t}</span>`).join('');
+
+      document.getElementById('modalMenuGrid').innerHTML = `
+        <div class="menu-item-box"><span class="m-name">☕ Filtre Kahve</span><span class="m-price">${cafe.menu.filtre}</span></div>
+        <div class="menu-item-box"><span class="m-name">🥃 Americano</span><span class="m-price">${cafe.menu.americano}</span></div>
+        <div class="menu-item-box"><span class="m-name">🥛 Caffe Latte</span><span class="m-price">${cafe.menu.latte}</span></div>
+        <div class="menu-item-box"><span class="m-name">🫖 Demleme Çay</span><span class="m-price">${cafe.menu.cay}</span></div>
+      `;
+
+      const labels = ["Sabah", "Öğle", "Akşam", "Gece"];
+      document.getElementById('modalHoursChart').innerHTML = cafe.hours.map((h, i) => `
+        <div class="hour-col">
+          <div class="bar-wrap"><div class="bar-fill" style="height:${h}%; background:${h > 70 ? '#e07a5f' : '#2a9d8f'};"></div></div>
+          <div style="font-size:11px; font-weight:700;">${labels[i]}</div>
+          <div style="font-size:10px; color:var(--text-muted);">%${h} Dolu</div>
+        </div>
+      `).join('');
+
+      document.getElementById('modalOpenMapBtn').onclick = () => {
+        detailModal.classList.remove('open');
+        openMapModal(cafe.id);
+      };
+
+      const similars = getSimilarCafes(cafe);
+      document.getElementById('modalSimilarCards').innerHTML = similars.map(s => `
+        <div onclick="openCafeDetail(${s.id})" style="background:#fff; border:1px solid rgba(42,157,143,0.3); border-radius:14px; padding:14px; cursor:pointer;">
+          <div style="font-size:11.5px; font-weight:800; color:var(--mint-dark);">✓ %${s.similarity} Özellik Benzerliği</div>
+          <strong style="font-size:14.5px; display:block; margin:2px 0;">${s.name}</strong>
+          <div style="font-size:12px; color:var(--text-muted);">📍 ${s.region_title} · Filtre: ${s.coffee_price} TL</div>
+          <div style="font-size:12px; color:var(--gold); font-weight:800; margin-top:4px;">Sessizlik: ${renderStars(s.quiet_score)}</div>
+        </div>
+      `).join('');
+
+      renderReviewsList(cafe);
+      detailModal.classList.add('open');
+    }
+
+    function renderReviewsList(cafe) {
+      document.getElementById('modalReviewCount').textContent = `${cafe.reviews.length} Örnek Öğrenci Yorumu`;
+      document.getElementById('modalReviewsList').innerHTML = cafe.reviews.map(r => `
+        <div style="background:var(--surface-alt); border-radius:14px; padding:12px 16px; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px;">
+            <strong>${esc(r.author_name)}</strong>
+            <span style="color:var(--gold); font-weight:800;">${renderStars(r.rating)}</span>
+          </div>
+          <div style="font-size:13.5px;">${esc(r.comment)}</div>
+          <div style="font-size:11px; color:var(--text-muted); text-align:right; margin-top:4px;">${r.created_at}</div>
+        </div>
+      `).join('');
+    }
+
+    addReviewForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const cafe = state.cafes.find(c => c.id === state.currentCafeId);
+      if (!cafe) return;
+      try {
+        cafe.reviews.unshift(await api(`/api/cafes/${cafe.id}/reviews`, {
+          author_name: document.getElementById('reviewerName').value.trim(),
+          rating: parseInt(document.getElementById('reviewRating').value, 10),
+          comment: document.getElementById('reviewComment').value.trim()
+        }));
+      } catch (err) {
+        alert('Yorum kaydedilemedi. Adın en az 2, yorumun en az 3 karakter olmalı.');
+        return;
+      }
+      document.getElementById('reviewComment').value = '';
+      renderReviewsList(cafe);
+    });
+
+    function openMapModal(cafeId) {
+      const cafe = state.cafes.find(c => c.id === cafeId);
+      if (!cafe) return;
+      document.getElementById('mapModalTitle').textContent = cafe.name;
+      document.getElementById('mapModalAddress').textContent = '📍 ' + cafe.address;
+      document.getElementById('mapWalkTime').textContent = cafe.walk_time;
+      document.getElementById('mapBusLines').textContent = cafe.bus_lines;
+      document.getElementById('mapRegionName').textContent = `${cafe.lat.toFixed(4)}, ${cafe.lng.toFixed(4)}`;
+      document.getElementById('mapDirectionsNote').textContent = '🧭 Kampüs Ulaşım Tarifi: ' + cafe.directions;
+
+      const qEncoded = encodeURIComponent(cafe.map_query || `${cafe.lat},${cafe.lng}`);
+      const embedUrl = `https://maps.google.com/maps?q=${cafe.lat},${cafe.lng}+(${encodeURIComponent(cafe.name)})&hl=tr&z=17&output=embed`;
+      const externalUrl = `https://www.google.com/maps/search/?api=1&query=${qEncoded}`;
+
+      const iframe = document.getElementById('googleMapIframe');
+      if (iframe) iframe.src = embedUrl;
+
+      const extBtn = document.getElementById('externalGoogleMapsBtn');
+      if (extBtn) extBtn.href = externalUrl;
+
+      mapModal.classList.add('open');
+    }
+
+    modalCloseBtn.addEventListener('click', () => detailModal.classList.remove('open'));
+    mapCloseBtn.addEventListener('click', () => mapModal.classList.remove('open'));
+    detailModal.addEventListener('click', (e) => { if (e.target === detailModal) detailModal.classList.remove('open'); });
+    mapModal.addEventListener('click', (e) => { if (e.target === mapModal) mapModal.classList.remove('open'); });
+
+    // Preset Modes
+    presetCards.forEach(card => {
+      card.addEventListener('click', () => {
+        const p = card.dataset.preset;
+        const already = card.classList.contains('active');
+        presetCards.forEach(c => c.classList.remove('active'));
+
+        state.has_plug = false;
+        state.min_quiet = null;
+        state.max_price = null;
+        state.has_group = false;
+
+        if (!already) {
+          card.classList.add('active');
+          if (p === 'exam') { state.has_plug = true; state.min_quiet = 5; }
+          else if (p === 'coding') { state.has_plug = true; state.min_quiet = 4; }
+          else if (p === 'budget') { state.max_price = 130; }
+          else if (p === 'group') { state.has_group = true; }
+        }
+        syncUIControls();
+        filterAndRender();
+      });
+    });
+
+    function syncUIControls() {
+      document.querySelector('[data-filter="has_plug"]').classList.toggle('active', state.has_plug);
+      document.querySelector('[data-filter="min_quiet"]').classList.toggle('active', !!state.min_quiet);
+      document.querySelector('[data-filter="max_price"]').classList.toggle('active', !!state.max_price);
+      document.querySelector('[data-filter="has_group"]').classList.toggle('active', state.has_group);
+      switchPlug.checked = state.has_plug;
+      switchGroup.checked = state.has_group;
+      quietSlider.value = state.min_quiet || 1;
+      quietValDisplay.textContent = state.min_quiet ? `${state.min_quiet}★ ve üzeri` : 'Tümü (1★+)';
+      priceSlider.value = state.max_price || 175;
+      priceValDisplay.textContent = (state.max_price || 175) + ' TL';
+    }
+
+    regionPills.forEach(btn => {
+      btn.addEventListener('click', () => {
+        regionPills.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.region = btn.dataset.region;
+        filterAndRender();
+      });
+    });
+
+    quickChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        presetCards.forEach(c => c.classList.remove('active'));
+        chip.classList.toggle('active');
+        const f = chip.dataset.filter;
+        const on = chip.classList.contains('active');
+        if (f === 'has_plug') state.has_plug = on;
+        else if (f === 'min_quiet') state.min_quiet = on ? 4 : null;
+        else if (f === 'max_price') state.max_price = on ? 130 : null;
+        else if (f === 'has_group') state.has_group = on;
+        syncUIControls();
+        filterAndRender();
+      });
+    });
+
+    toggleFilterMenuBtn.addEventListener('click', () => filterPopover.classList.toggle('open'));
+    closeFilterMenuBtn.addEventListener('click', () => filterPopover.classList.remove('open'));
+
+    quietSlider.addEventListener('input', (e) => {
+      const v = parseInt(e.target.value, 10);
+      quietValDisplay.textContent = v === 1 ? 'Tümü (1★+)' : `${v}★ ve üzeri`;
+    });
+
+    priceSlider.addEventListener('input', (e) => {
+      priceValDisplay.textContent = e.target.value + ' TL';
+    });
+
+    applyFiltersBtn.addEventListener('click', () => {
+      presetCards.forEach(c => c.classList.remove('active'));
+      const qv = parseInt(quietSlider.value, 10);
+      state.min_quiet = qv > 1 ? qv : null;
+      const pv = parseInt(priceSlider.value, 10);
+      state.max_price = pv < 175 ? pv : null;
+      state.has_plug = switchPlug.checked;
+      state.has_group = switchGroup.checked;
+      state.has_terrace = switchTerrace.checked;
+      syncUIControls();
+      filterPopover.classList.remove('open');
+      filterAndRender();
+    });
+
+    resetAllFiltersBtn.addEventListener('click', () => {
+      presetCards.forEach(c => c.classList.remove('active'));
+      state.region = 'all';
+      state.has_plug = false;
+      state.min_quiet = null;
+      state.max_price = null;
+      state.has_group = false;
+      state.has_terrace = false;
+      state.search = '';
+      searchInput.value = '';
+      switchTerrace.checked = false;
+      regionPills.forEach(b => b.classList.remove('active'));
+      document.querySelector('[data-region="all"]').classList.add('active');
+      syncUIControls();
+      filterPopover.classList.remove('open');
+      filterAndRender();
+    });
+
+    function updateBadgeCount() {
+      let c = 0;
+      if (state.region !== 'all') c++;
+      if (state.has_plug) c++;
+      if (state.min_quiet) c++;
+      if (state.max_price) c++;
+      if (state.has_group) c++;
+      if (state.has_terrace) c++;
+      filterCountBadge.style.display = c > 0 ? 'inline-flex' : 'none';
+      filterCountBadge.textContent = c;
+    }
+
+    searchInput.addEventListener('input', (e) => {
+      state.search = e.target.value;
+      filterAndRender();
+    });
+
+    sortSelect.addEventListener('change', (e) => {
+      state.sort = e.target.value;
+      filterAndRender();
+    });
+
+    function updateQuotaUI() {
+      quotaText.textContent = state.isPremium ? '★ Premium (Sınırsız)' : `Free · ${state.viewCount}/${state.maxFreeViews} Hak`;
+    }
+
+    function activateDemoPremium() {
+      state.isPremium = true;
+      updateQuotaUI();
+      alert('Demo Premium aktif edildi! Günlük 5 inceleme sınırı kaldırıldı.');
+    }
+
+    quotaToggleBtn.addEventListener('click', () => {
+      state.isPremium = !state.isPremium;
+      updateQuotaUI();
+    });
+
+    // Site Açılış (Splash Intro) Animasyonu & ZIP İçi Yedek Logo Koruyucu
+    const LOGO_SVG_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+      <circle cx="256" cy="256" r="236" fill="#1a1613"/>
+      <circle cx="256" cy="256" r="220" fill="none" stroke="#e07a5f" stroke-width="8"/>
+      <circle cx="256" cy="256" r="208" fill="none" stroke="#2a9d8f" stroke-width="3" opacity="0.5"/>
+      <ellipse cx="256" cy="214" rx="170" ry="140" fill="#241f1b"/>
+      <path d="M 196 135 Q 212 105 196 90" fill="none" stroke="#e07a5f" stroke-width="9" stroke-linecap="round"/>
+      <path d="M 244 125 Q 260 92 244 76" fill="none" stroke="#2a9d8f" stroke-width="9" stroke-linecap="round"/>
+      <path d="M 290 135 Q 306 105 290 90" fill="none" stroke="#f4a261" stroke-width="9" stroke-linecap="round"/>
+      <path d="M 320 186 A 44 48 0 0 1 320 282" fill="none" stroke="#f6f1e9" stroke-width="20" stroke-linecap="round"/>
+      <rect x="152" y="158" width="176" height="154" rx="34" fill="#f6f1e9"/>
+      <rect x="166" y="168" width="148" height="12" rx="6" fill="#e07a5f"/>
+      <rect x="134" y="320" width="212" height="12" rx="6" fill="#e07a5f"/>
+      <circle cx="240" cy="228" r="26" fill="#2a9d8f"/>
+      <polygon points="217,237 263,237 240,282" fill="#2a9d8f"/>
+      <circle cx="240" cy="228" r="11" fill="#f6f1e9"/>
+      <text x="256" y="392" font-family="Segoe UI, Arial, sans-serif" font-size="46" font-weight="800" fill="#ffffff" text-anchor="middle">KafeniBul</text>
+      <text x="256" y="428" font-family="Segoe UI, Arial, sans-serif" font-size="17" font-weight="700" fill="#f4a261" text-anchor="middle">PAMUKKALE • 2026</text>
+    </svg>`);
+
+    const logoTargetAttr = 'logo/' + 'logo.png';
+    document.querySelectorAll('img').forEach(img => {
+      if (img.getAttribute('src') === logoTargetAttr) {
+        img.addEventListener('error', function() {
+          if (this.src !== LOGO_SVG_FALLBACK) this.src = LOGO_SVG_FALLBACK;
+        });
+        if (img.complete && img.naturalWidth === 0) {
+          img.src = LOGO_SVG_FALLBACK;
+        }
+      }
+    });
+
+    const splashIntro = document.getElementById('splashIntro');
+    const replaySplashBtn = document.getElementById('replaySplashBtn');
+
+    function dismissSplash() {
+      if (splashIntro) splashIntro.classList.add('hidden');
+    }
+
+    setTimeout(dismissSplash, 1950);
+    if (splashIntro) {
+      splashIntro.addEventListener('click', dismissSplash);
+    }
+
+    if (replaySplashBtn) {
+      replaySplashBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!splashIntro) return;
+        splashIntro.classList.remove('hidden');
+        splashIntro.style.animation = 'none';
+        void splashIntro.offsetWidth;
+        splashIntro.style.animation = 'splashAutoHide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 1.9s forwards';
+        const bar = document.getElementById('splashBar');
+        if (bar) {
+          bar.style.animation = 'none';
+          void bar.offsetWidth;
+          bar.style.animation = 'loadProgress 1.8s cubic-bezier(0.22, 1, 0.36, 1) forwards';
+        }
+        setTimeout(dismissSplash, 1950);
+      });
+    }
+
+    // --- Öneri motoru ---
+    const aiInput = document.getElementById('aiInput');
+    const aiSubmit = document.getElementById('aiSubmit');
+    const aiLocationBtn = document.getElementById('aiLocationBtn');
+    const LEVEL_COLORS = { green: '#2e9e63', yellow: '#e0a100', red: '#d1492e' };
+    let aiMap, aiMarkers;
+
+    function drawMap(results) {
+      const box = document.getElementById('aiMap');
+      if (typeof L === 'undefined') {
+        box.textContent = 'Harita yüklenemedi, internet bağlantını kontrol et.';
+        return;
+      }
+      if (!aiMap) {
+        aiMap = L.map(box, { scrollWheelZoom: false });
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+          maxZoom: 19, attribution: '&copy; OpenStreetMap katkıcıları'
+        }).addTo(aiMap);
+        aiMarkers = L.featureGroup().addTo(aiMap);
+      }
+      aiMarkers.clearLayers();
+      results.forEach((r, i) => {
+        const cafe = state.cafes.find(c => c.id === r.cafe_id);
+        L.circleMarker([cafe.lat, cafe.lng], {
+          radius: i < 2 ? 13 : 8, color: '#fff', weight: 2, fillColor: LEVEL_COLORS[r.level], fillOpacity: 1
+        }).bindPopup(`<strong>${esc(r.name)}</strong><br>%${r.score} · ${r.message}`).addTo(aiMarkers);
+      });
+      aiMap.invalidateSize();
+      aiMap.fitBounds(aiMarkers.getBounds(), { padding: [30, 30], maxZoom: 16 });
+    }
+
+    async function askRecommendation() {
+      aiSubmit.disabled = true;
+      const output = document.getElementById('aiOutput');
+      const summary = document.getElementById('aiSummary');
+      try {
+        const data = await api('/api/recommend', { text: aiInput.value.trim(), ...state.location });
+        state.scores = Object.fromEntries(data.results.map(r => [r.cafe_id, r]));
+        data.results.forEach(r => { state.cafes.find(c => c.id === r.cafe_id).conditions = r.conditions; });
+        output.hidden = false;
+        summary.textContent = [
+          data.understood.length ? 'Anlaşılan: ' + data.understood.join(', ') + '.' : '', ...data.notes
+        ].join(' ');
+        document.getElementById('aiTop').innerHTML = data.results.slice(0, 2).map(r => `
+          <button type="button" class="ai-card" onclick="openCafeDetail(${r.cafe_id})">
+            <span class="ai-card-head">
+              <strong style="font-size:16px;">${esc(r.name)}</strong>
+              <span class="score-pill score-${r.level}">%${r.score}</span>
+            </span>
+            <span style="display:block; font-size:13.5px; margin-top:4px;">${[r.message, ...r.warnings].join(' · ')}</span>
+            ${conditionsHTML(r.conditions)}
+            <span style="display:block; font-size:12.5px; color:var(--text-muted);">
+              ${r.distance_km.toLocaleString('tr-TR')} km (kuş uçuşu, ${esc(data.origin)} noktasından)<br>
+              ${r.criteria.map(c => `${esc(c.label)}: %${c.match_pct}`).join(' · ')}
+            </span>
+          </button>`).join('');
+        drawMap(data.results);
+        filterAndRender();
+      } catch (err) {
+        output.hidden = false;
+        summary.textContent = 'Öneri alınamadı. Sunucunun çalıştığından emin olup tekrar dene.';
+        console.error(err);
+      } finally {
+        aiSubmit.disabled = false;
+      }
+    }
+
+    document.getElementById('aiForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      askRecommendation();
+    });
+    document.querySelectorAll('[data-ask]').forEach(btn => btn.addEventListener('click', () => {
+      aiInput.value = btn.dataset.ask;
+      askRecommendation();
+    }));
+    aiLocationBtn.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        aiLocationBtn.textContent = '📍 Konum desteklenmiyor';
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        ({ coords }) => {
+          state.location = { lat: coords.latitude, lng: coords.longitude };
+          aiLocationBtn.textContent = '📍 Konumun kullanılıyor';
+          if (aiInput.value.trim().length >= 2) askRecommendation();
+        },
+        () => { aiLocationBtn.textContent = '📍 Konum alınamadı, PAÜ ana giriş kullanılıyor'; }
+      );
+    });
+
+    api('/api/cafes').then(cafes => {
+      state.cafes = cafes;
+      if (cafes.every(c => c.conditions.source === 'sensor')) document.getElementById('aiSource').hidden = true;
+      filterAndRender();
+    }).catch(err => {
+      resultsCount.textContent = 'Kafeler yüklenemedi. Siteyi run.bat ile başlatıp http://localhost:8000 adresinden aç.';
+      console.error(err);
+    });
+  </script>
+</body>
+</html>
