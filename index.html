@@ -1281,18 +1281,27 @@
     .conditions-strip strong { color: var(--text-main); }
     #aiMap { min-height: 320px; border-radius: var(--radius-lg); isolation: isolate; background: var(--surface-alt); }
 
-    .mcp-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+    .mcp-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
     .mcp-chat { background: var(--espresso); color: #fff; border-radius: var(--radius-lg); padding: 24px; }
     .mcp-chat p { margin: 14px 0 0; font-size: 15px; line-height: 1.55; }
     .mcp-label { font-size: 13px; color: #c9c1b6; }
     .mcp-user { background: var(--mint-dark); border-radius: var(--radius-md); padding: 12px 16px; margin-left: 32px !important; }
     .mcp-call { color: #c9c1b6; }
+    .mcp-log { max-height: 380px; overflow-y: auto; }
+    .mcp-log p { white-space: pre-line; overflow-wrap: anywhere; }
+    .mcp-log p:first-child { margin-top: 0; }
+    .mcp-form { display: flex; gap: 8px; margin-top: 18px; }
+    .mcp-form input { flex: 1; min-width: 0; padding: 12px 16px; border: 1px solid #6e685f; border-radius: var(--radius-md); background: #fff; color: var(--text-main); font: inherit; font-size: 16px; }
+    .mcp-form button { padding: 12px 18px; border: 0; border-radius: var(--radius-md); background: var(--mint-dark); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+    .mcp-form button:disabled { opacity: 0.6; cursor: default; }
+    .mcp-form :focus-visible { outline: 3px solid var(--terracotta); outline-offset: 2px; }
+    .mcp-chat p.mcp-label { font-size: 13px; }
     .mcp-tools { list-style: none; margin: 0; padding: 0; }
     .mcp-tools li { padding: 14px 0; border-bottom: 1px solid var(--border-strong); }
     .mcp-tools li:last-child { border-bottom: 0; }
     .mcp-tools code { display: block; font-size: 15px; font-weight: 700; color: var(--mint-dark); }
     .mcp-tools span { font-size: 14.5px; color: var(--text-muted); }
-    @media (max-width: 920px) { .mcp-layout { grid-template-columns: 1fr; gap: 28px; } }
+    @media (max-width: 920px) { .mcp-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; } }
 
     @media (max-width: 560px) {
       .ai-form { flex-direction: column; }
@@ -1813,18 +1822,27 @@
     <div class="container">
       <div class="section-header">
         <span class="code-pill" style="background:var(--mint-soft); color:var(--mint-dark);">MCP BAĞLANTISI</span>
-        <h2>KafeniBul'u Claude'a da sorabilirsin</h2>
-        <p>MCP sunucusu, KafeniBul'un verisini ve öneri motorunu Claude'a açar. Bu sayfada değil, projenin kurulu olduğu bilgisayarda Claude Code içinde çalışır.</p>
+        <h2 id="mcpTitle">KafeniBul'u Claude'a da sorabilirsin</h2>
+        <p id="mcpIntro">MCP sunucusu, KafeniBul'un verisini ve öneri motorunu Claude'a açar. Bu sayfada değil, projenin kurulu olduğu bilgisayarda Claude Code içinde çalışır.</p>
       </div>
       <div class="mcp-layout">
-        <div class="mcp-chat">
+        <!-- Sunucu varsa gösterilir; GitHub Pages sürümünde alttaki örnek konuşma kalır -->
+        <div class="mcp-chat" id="chatBox" hidden>
+          <div class="mcp-log" id="chatLog" role="log" aria-label="Sohbet"></div>
+          <form class="mcp-form" id="chatForm">
+            <input type="text" id="chatInput" aria-label="Sorun" placeholder="Nasıl bir yer arıyorsun?" maxlength="500" autocomplete="off" required>
+            <button type="submit" id="chatSend">Gönder</button>
+          </form>
+          <p class="mcp-label">Yazdıkların Google Gemini'ye gönderilir, kişisel bilgi yazma. Ortam değerleri simülasyondur.</p>
+        </div>
+        <div class="mcp-chat" id="chatExample">
           <div class="mcp-label">Örnek konuşma (simüle veriyle)</div>
           <p class="mcp-user">KafeniBul'dan bana loş ışıklı, sakin ve gürültüsüz bir yer öner.</p>
           <p class="mcp-call"><code>mekan_oner</code> aracı çağrıldı</p>
           <p class="mcp-reply">En uygunu <strong>Çamlık 3. Nesil Kahve &amp; Çalışma Evi</strong> (%93, 1,36 km). İkinci seçenek <strong>Çamlık Bahçe &amp; Kitap Kafe</strong> (%74, 1,5 km).</p>
         </div>
         <div>
-          <h3 style="margin:0 0 4px;">Claude'un kullandığı 4 araç</h3>
+          <h3 style="margin:0 0 4px;">Yapay zekânın kullandığı 4 araç</h3>
           <ul class="mcp-tools">
             <li>
               <code>mekan_oner</code>
@@ -2776,6 +2794,62 @@
         () => { aiLocationBtn.textContent = '📍 Konum alınamadı, PAÜ ana giriş kullanılıyor'; }
       );
     });
+
+    // --- MCP sohbeti (Gemini) ---
+    const chatLog = document.getElementById('chatLog');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    const chatMessages = [];
+
+    function addChatLine(className, text) {
+      const line = document.createElement('p');
+      line.className = className;
+      line.textContent = text;
+      chatLog.append(line);
+      chatLog.scrollTop = chatLog.scrollHeight;
+      return line;
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text || chatSend.disabled) return;
+      chatSend.disabled = true;
+      chatInput.value = '';
+      addChatLine('mcp-user', text);
+      const waiting = addChatLine('mcp-call', 'Kafelere bakıyorum…');
+      chatMessages.push({ role: 'user', text });
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          // Son 11 mesaj: her zaman kullanıcı mesajıyla başlar ve biter
+          body: JSON.stringify({ messages: chatMessages.slice(-11) })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Cevap alınamadı, tekrar dene.');
+        chatMessages.push({ role: 'model', text: data.reply.slice(0, 2000) });
+        if (data.tools.length) addChatLine('mcp-call', `MCP aracı kullanıldı: ${[...new Set(data.tools)].join(', ')}`);
+        addChatLine('mcp-reply', data.reply);
+      } catch (err) {
+        chatMessages.pop();
+        chatInput.value = text;
+        addChatLine('mcp-call', err instanceof TypeError ? 'Sunucuya ulaşılamadı, tekrar dene.' : err.message);
+      } finally {
+        waiting.remove();
+        chatSend.disabled = false;
+      }
+    });
+
+    api('/api/chat').then(({ ready }) => {
+      document.getElementById('chatBox').hidden = false;
+      document.getElementById('chatExample').hidden = true;
+      document.getElementById('mcpTitle').textContent = "KafeniBul'a sor";
+      document.getElementById('mcpIntro').textContent = "Nasıl bir yer aradığını yaz. Gemini, KafeniBul'un MCP araçlarıyla kafelere bakıp cevap verir.";
+      addChatLine('mcp-reply', ready
+        ? 'Merhaba! Örneğin "Çamlık\'ta sessiz, prizli bir yer öner" yazabilirsin.'
+        : 'Sohbet için Gemini anahtarı gerekiyor. Anahtarı proje klasöründeki .env dosyasına yapıştırıp kaydet, sonra sorunu yaz.');
+    }).catch(() => { /* Sunucusuz sürüm: örnek konuşma görünür kalır */ });
 
     api('/api/cafes').then(cafes => {
       state.cafes = cafes;
